@@ -6,6 +6,8 @@ import { Ionicons } from "@expo/vector-icons";
 import HomeScreen from "../screen/HomeScreen";
 import DetailsScreen from "../screen/DetailsScreen";
 import Toast from "react-native-toast-message";
+import FavoriteScreen from "../screen/FavoriteScreen";
+import ExploreScreen from "../screen/ExploreScreen";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -18,7 +20,7 @@ const MainTabs = () => (
         let iconName;
         if (route.name === "Home") iconName = "home";
         else if (route.name === "Favorite") iconName = "heart";
-        else if (route.name === "Premiere") iconName = "star";
+        else if (route.name === "Explore") iconName = "star";
 
         return <Ionicons name={iconName} size={size} color={color} />;
       },
@@ -27,6 +29,8 @@ const MainTabs = () => (
     })}
   >
     <Tab.Screen name="Home" component={HomeScreen} />
+    <Tab.Screen name="Favorite" component={FavoriteScreen} />
+    <Tab.Screen name="Explore" component={ExploreScreen} />
     {/* <Tab.Screen name="Favorite" component={FavoriteScreen} /> */}
   </Tab.Navigator>
 );

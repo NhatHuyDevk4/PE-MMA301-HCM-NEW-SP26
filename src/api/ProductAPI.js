@@ -1,38 +1,29 @@
-import ApiClient from "./APIClient";
+import { apiClient } from "./APIClient";
 
 export const ProductAPI = {
-  // Lấy toàn bộ danh sách sản phẩm
   async getAllProducts() {
-    const res = await this.axiosInstance.get("/");
-    if (res.status === 200) return res.data;
-    throw new Error("Failed to fetch product list");
+    const res = await apiClient.get("/");
+    console.log("API Response:", res.data);
+    return res.data;
   },
 
-  // Lấy chi tiết một sản phẩm theo ID
-  async getProductById(productId) {
-    const res = await this.axiosInstance.get(`/nameEndPoint/${productId}`);
-    if (res.status === 200) return res.data;
-    throw new Error("Failed to fetch product details");
+  async getProductById(id) {
+    const res = await apiClient.get(`/${id}`);
+    return res.data;
   },
 
-  // Tạo mới một sản phẩm
   async createProduct(data) {
-    const res = await this.axiosInstance.post("/nameEndPoint", data);
-    if (res.status === 201) return res.data;
-    throw new Error("Failed to create product");
+    const res = await apiClient.post("/", data);
+    return res.data;
   },
 
-  // Cập nhật thông tin sản phẩm
-  async updateProduct(productId, data) {
-    const res = await this.axiosInstance.put(`/nameEndPoint/${productId}`, data);
-    if (res.status === 200) return res.data;
-    throw new Error("Failed to update product");
+  async updateProduct(id, data) {
+    const res = await apiClient.put(`/${id}`, data);
+    return res.data;
   },
 
-  // Xóa sản phẩm
-  async deleteProduct(productId) {
-    const res = await this.axiosInstance.delete(`/nameEndPoint/${productId}`);
-    if (res.status === 200) return res.data;
-    throw new Error("Failed to delete product");
+  async deleteProduct(id) {
+    const res = await apiClient.delete(`/${id}`);
+    return res.data;
   }
-}
+};

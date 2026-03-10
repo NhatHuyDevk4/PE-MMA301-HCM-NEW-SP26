@@ -11,113 +11,129 @@ import {
   StatusBar,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { getFavorites, saveFavorites } from "../utils/asyncStorage";
+import { addFavorite, getFavorites, removeFavorite, saveFavorites } from "../utils/asyncStorage";
 import { showSuccessToast, showInfoRemoveToast } from "../components/Toast";
+import { formatTime } from "../utils/formatTime";
+import { useNavigation } from "@react-navigation/native";
 
 const DetailsScreen = ({ route }) => {
   const { item } = route.params;
+  const navigation = useNavigation();
   const [isFavorite, setIsFavorite] = useState(false);
 
-  useEffect(() => {
-    const checkFavorite = async () => {
-      const stored = await getFavorites();
-      setIsFavorite(stored.some((j) => j.id === item.id));
-    };
-    checkFavorite();
-  }, [item.id]);
+  const checkFavoriteStatus = async () => {
+    const favorites = await getFavorites();
+    const exists = favorites.some((fav) => fav.id === item.id);
+    setIsFavorite(exists);
+  }
 
   const toggleFavorite = async () => {
-    let stored = await getFavorites();
-    if (isFavorite) {
-      stored = stored.filter((j) => j.id !== item.id);
-      showInfoRemoveToast();
-    } else {
-      stored.push(item);
-      showSuccessToast();
-    }
-    await saveFavorites(stored);
-    setIsFavorite(!isFavorite);
-  };
 
-  const price = (item.cost + item.shipped) * 25000;
-  const shippedDisplay =
-    item.shipped === 0
-      ? "Free Ship"
-      : `${(item.shipped * 25000).toLocaleString()} VND`;
+    if (isFavorite) {
+      await removeFavorite(item.id);
+      setIsFavorite(false);
+    } else {
+      await addFavorite(item);
+      setIsFavorite(true);
+    }
+  }
+
+  const renderSingleSheet = (value) => {
+    return (
+      <View style={
+        [
+          styles.sheetBage,
+          value ? styles.singleSheetBage : styles.modularSheetBage,
+        ]
+      }>
+        <Ionicons
+          name={value ? "checkmark-circle" : "close-circle"}
+          size={14}
+          color={value ? "#4caf50" : "#d1d1d1"}
+        />
+        <Text
+          style={[
+            styles.sheetText,
+            { color: value ? "#4caf50" : "#d1d1d1" },
+          ]}
+        >
+          {value ? "Single Sheet" : "Modular"}
+        </Text>
+      </View>
+    )
+  }
+
+  console.log("Received item in DetailsScreen:", item);
 
   return (
     <ScrollView style={styles.container}>
+
+      <TouchableOpacity
+        onPress={() => {
+          navigation.goBack();
+        }
+        }
+      >
+        <Text>
+          Back
+        </Text>
+      </TouchableOpacity>
+
       <StatusBar backgroundColor="#fff" barStyle="dark-content" />
-      <Image source={{ uri: item.image }} style={styles.image} />
-      <TouchableOpacity style={styles.heart} onPress={toggleFavorite}>
+      <Image source={{ uri: item.imageUri }} style={styles.image} />
+
+      <TouchableOpacity
+        onPress={toggleFavorite}
+      >
         <Ionicons
           name={isFavorite ? "heart" : "heart-outline"}
           size={28}
-          color={isFavorite ? "#ff3b5c" : "#d1d1d1"}
+          color={isFavorite ? "#e53935" : "#333"}
+          // style={styles.heart}
+          onPress={toggleFavorite}
         />
       </TouchableOpacity>
 
-      <View style={styles.infoBox}>
-        <Text style={styles.name}>{item.jeName}</Text>
+      <View>
+        <Text>
+          {item.modelName}
+        </Text>
+        <Text>
+          Designer: {item.designer}
+        </Text>
+        <Text>
+          Folding Time: {formatTime(item.foldingTime)}
+        </Text>
+        <Text>
+          Difficulty: {item.difficulty}
+        </Text>
+        <Text>
+          Colors: {item.colors.map(color => color).join(", ")}
+        </Text>
+        {renderSingleSheet(item.isSingleSheet)}
+        <Text>
+          Progress: {Math.round(item.progress * 100)}%
+        </Text>
 
-        <View style={styles.topMetaRow}>
-          <Text style={styles.priceHighlight}>{price.toLocaleString()} VND</Text>
-          <Text
-            style={[
-              styles.badge,
-              item.shipped === 0 ? styles.badgeFree : styles.badgePaid,
-            ]}
-          >
-            {shippedDisplay}
-          </Text>
-        </View>
-
-        <View style={styles.detailsContainer}>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Brand:</Text>
-            <Text style={styles.detailValue}>{item.brand}</Text>
-          </View>
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Material:</Text>
-            <Text style={styles.detailValue}>{item.material}</Text>
-          </View>
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Color:</Text>
-            <Text style={styles.detailValue}>{item.color.join(", ")}</Text>
-          </View>
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Has Stone:</Text>
-            <Text style={styles.detailValue}>
-              {item.stoneStyle ? "Yes" : "No"}
-            </Text>
-          </View>
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Discount:</Text>
-            <Text style={styles.detailValue}>
-              {(item.percentOff * 100).toFixed(2)}%
-            </Text>
-          </View>
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Shipped:</Text>
-            <Text style={styles.detailValue}>{shippedDisplay}</Text>
-          </View>
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Cost:</Text>
-            <Text style={styles.detailValue}>
-              {(item.cost * 25000).toLocaleString()} VND
-            </Text>
-          </View>
-        </View>
       </View>
     </ScrollView>
   );
 };
+
+//  {
+//         "id": "1",
+//         "modelName": "Traditional Crane",
+//         "foldingTime": 30,
+//         "difficulty": "Easy",
+//         "colors": [
+//             "White",
+//             "Red"
+//         ],
+//         "isSingleSheet": true,
+//         "imageUri": "https://origami.me/wp-content/uploads/2017/04/crane.jpeg",
+//         "designer": "Traditional",
+//         "progress": 0.90
+//     },
 
 const styles = StyleSheet.create({
   container: {
