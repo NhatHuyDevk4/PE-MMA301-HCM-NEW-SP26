@@ -13,7 +13,7 @@ export const ProductAPI = {
     const res = await this.axiosInstance.get(`/nameEndPoint/${productId}`);
     if (res.status === 200) return res.data;
     throw new Error("Failed to fetch product details");
-  }
+  },
 
   // Tạo mới một sản phẩm
   async createProduct(data) {
